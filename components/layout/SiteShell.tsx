@@ -89,7 +89,7 @@ export default function SiteShell({ lang, children }: { lang: Locale; children: 
       <body className="min-h-screen flex flex-col bg-white text-ink">
         {/* Decides before first paint whether this view gets the logo loader (every full load: first visit or refresh). */}
         <script dangerouslySetInnerHTML={{ __html: PRELOAD_SCRIPT }} />
-        <Preloader />
+        <Preloader lang={lang} />
         <JsonLd data={[organizationSchema(lang), websiteSchema]} />
         <Analytics />
         <SmoothScrollProvider>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { BandProject } from "@/components/home/TwistBand";
+import { holdPreloader } from "@/components/layout/preloaderHold";
 
 /*
  * three.js (~150 KB gzipped) is split out of the page bundle: it loads only on
@@ -11,6 +12,9 @@ import type { BandProject } from "@/components/home/TwistBand";
 const TwistBand = dynamic(() => import("@/components/home/TwistBand"), { ssr: false, loading: () => null });
 
 type Mode = "poster" | "3d";
+
+/** When the preloader's logo has finished assembling, from navigation start (see .preloader-piece in globals.css). */
+const LOGO_DONE_MS = 750;
 
 /** Phones that would struggle, visitors saving data or asking for less motion, and browsers without WebGL keep the picture. */
 function wants3D(): boolean {
@@ -38,38 +42,46 @@ function wants3D(): boolean {
 export default function TwistBandLazy({ projects }: { projects: BandProject[] }) {
   const [mode, setMode] = useState<Mode>("poster");
   const [ready, setReady] = useState(false);
+  const releaseRef = useRef<(() => void) | null>(null);
 
   /*
-   * When to start the 3D: on the visitor's first sign of life (moving the mouse,
-   * touching, scrolling, a key), never on a timer. Until then the static preview,
-   * a still of the same band, is all there is: loading the page costs no three.js
-   * parsing, WebGL set-up or texture work, and a visitor who only reads never
-   * pays for it. It still waits for the page's `load` so it never competes with
-   * the first render, and runs in an idle slot right after the gesture.
+   * When to start the 3D. The heavy part (three.js parse, WebGL set-up, the card textures) used to start on
+   * the visitor's first gesture, which was nearly always their first scroll: the page froze for a beat right
+   * as they began to move. Now:
+   *  - on a full page load the preloader is still covering the screen, so the band builds behind it and the
+   *    preloader waits for it (holdPreloader) before it opens, at most a few seconds;
+   *  - on a client-side visit (no preloader) it starts in an idle slot after the page is up, not on a scroll.
    */
   useEffect(() => {
     if (!wants3D()) return;
+    if (document.documentElement.hasAttribute("data-preload")) {
+      releaseRef.current?.(); // a second run (Strict Mode) must not leave the first hold pending
+      holdPreloader(new Promise<void>((resolve) => (releaseRef.current = resolve)));
+      // The WebGL set-up is one ~300 ms main-thread task: start it once the loader's logo has assembled (its SVG
+      // pieces animate on the main thread and would freeze mid-way); what still moves then runs on the compositor.
+      const timer = window.setTimeout(() => setMode("3d"), Math.max(0, LOGO_DONE_MS - performance.now()));
+      return () => window.clearTimeout(timer);
+    }
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
-    const gestures = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
     let idleId = 0;
-    let started = false;
+    let timer = 0;
     const start = () => {
-      if (started) return;
-      started = true;
-      gestures.forEach((g) => window.removeEventListener(g, onGesture));
-      if (w.requestIdleCallback) idleId = w.requestIdleCallback(() => setMode("3d"), { timeout: 300 });
-      else setMode("3d");
+      if (w.requestIdleCallback) idleId = w.requestIdleCallback(() => setMode("3d"), { timeout: 1500 });
+      else timer = window.setTimeout(() => setMode("3d"), 200);
     };
-    const onGesture = () => {
-      if (document.readyState === "complete") start();
-      else window.addEventListener("load", start, { once: true });
-    };
-    gestures.forEach((g) => window.addEventListener(g, onGesture, { passive: true }));
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
     return () => {
-      gestures.forEach((g) => window.removeEventListener(g, onGesture));
       window.removeEventListener("load", start);
       if (idleId) w.cancelIdleCallback?.(idleId);
+      window.clearTimeout(timer);
     };
+  }, []);
+
+  const onReady = useCallback(() => {
+    setReady(true);
+    releaseRef.current?.();
+    releaseRef.current = null;
   }, []);
 
   return (
@@ -82,7 +94,7 @@ export default function TwistBandLazy({ projects }: { projects: BandProject[] })
         <source media="(max-width: 809px)" srcSet="/images/band/poster-mobile.webp" />
         <img src="/images/band/poster-desktop.webp" alt="" width={2145} height={1140} decoding="async" fetchPriority="high" />
       </picture>
-      {mode === "3d" && <TwistBand projects={projects} onReady={() => setReady(true)} />}
+      {mode === "3d" && <TwistBand projects={projects} onReady={onReady} />}
     </div>
   );
 }
