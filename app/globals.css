@@ -328,30 +328,63 @@ a.lang-switch__item:focus-visible { outline: 2px solid var(--color-brand); outli
 @media (min-width: 768px) and (max-width: 1023.98px) { #wa-fab { display: none; } }
 
 /* ══════════════════════════════════════════════
-   Preloader — the KaryaLo mark assembling, on every full page load
+   Preloader — the KaryaLo logo on two white doors, on every full page load
    Hidden unless an inline script in <body> set `data-preload` on <html>
    before first paint (a first visit or a refresh, motion allowed). Without
    JavaScript it never shows.
    ══════════════════════════════════════════════ */
 #site-preloader { display: none; }
 html[data-preload] #site-preloader {
-  display: flex; position: fixed; inset: 0; z-index: 100;
-  flex-direction: column; align-items: center; justify-content: center; gap: 1.75rem;
-  background: #fff;
+  display: flex; position: fixed; inset: 0; z-index: 100; overflow: hidden;
+  align-items: center; justify-content: center;
+  background: var(--color-brand-soft); /* the sliver the knock opens on the seam */
+  /* Motion habits borrowed from pandauth.com (an overshooting settle), tightened so the whole entrance plays in ~0.6 s. */
+  --pl-ease: cubic-bezier(0.2, 1.35, 0.4, 1); --pl-open: cubic-bezier(0.7, 0, 0.2, 1);
 }
 html[data-preload] body { overflow: hidden; }
-#site-preloader[data-leaving] { animation: preloader-out 650ms var(--ease-expo) forwards; }
-.preloader-tile { width: 7.25rem; height: 7.25rem; filter: drop-shadow(0 22px 36px rgb(29 70 157 / 0.3)); animation: preloader-tile-in 700ms var(--ease-expo) both; }
-.preloader-piece { transform-box: fill-box; transform-origin: center; animation: preloader-piece-in 650ms var(--ease-expo) both; animation-delay: calc(180ms + var(--i, 0) * 85ms); }
-.preloader-word { font-size: 1.875rem; font-weight: 600; letter-spacing: -0.01em; color: var(--color-ink); animation: preloader-rise 600ms var(--ease-expo) both; animation-delay: 650ms; }
-.preloader-word span { color: var(--color-brand); }
-.preloader-bar { width: 12rem; height: 4px; border-radius: 4px; background: var(--color-brand-soft); overflow: hidden; animation: preloader-rise 600ms var(--ease-expo) both; animation-delay: 750ms; }
-.preloader-bar::after { content: ""; display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--color-brand), var(--color-cyan)); transform-origin: left; animation: preloader-fill 1000ms var(--ease-expo) both; animation-delay: 750ms; }
-@keyframes preloader-tile-in { from { opacity: 0; transform: scale(0.82) rotate(-6deg); } to { opacity: 1; transform: none; } }
+/* Two doors in the page's own white and dot grid, cut on one stepped seam; the right one is knocked 9px off. */
+.pl-door {
+  position: absolute; inset: -24px;
+  background: radial-gradient(var(--agx-dot) 1.3px, transparent 1.5px) 0 0 / 24px 24px, #F9FBFF;
+}
+.pl-door--l { clip-path: polygon(0 0, 50% 0, 50% 70%, 54% 76%, 49% 82%, 50.5% 100%, 0 100%); }
+.pl-door--r {
+  clip-path: polygon(50% 0, 100% 0, 100% 100%, 50.5% 100%, 49% 82%, 54% 76%, 50% 70%);
+  transform: translate(9px, -9px); animation: pl-crack 420ms var(--pl-ease) 80ms backwards;
+}
+/* Centre: the K icon, one headline, the bars. */
+.pl-center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; padding-inline: 1.25rem; text-align: center; }
+.pl-mark { width: 7rem; height: 7rem; margin-bottom: 0.5rem; filter: drop-shadow(0 22px 36px rgb(11 26 74 / 0.28)); animation: pl-tile-in 420ms var(--pl-ease) backwards; }
+@keyframes pl-tile-in { from { opacity: 0; scale: 0.82; } }
+.pl-title {
+  font-size: clamp(1.75rem, 1rem + 2vw, 2.75rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; color: var(--color-ink);
+  animation: pl-slam 420ms var(--pl-ease) 180ms backwards;
+}
+.pl-title em { font-style: normal; font-weight: 300; color: var(--color-brand); }
+.pl-status { display: flex; align-items: center; gap: 0.75rem; animation: pl-knock 420ms var(--pl-ease) 260ms backwards; }
+.pl-label { color: var(--color-body); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+.pl-bars { display: inline-flex; gap: 5px; }
+.pl-bars i { width: 24px; height: 5px; background: var(--color-line); transform: skewX(-24deg); overflow: hidden; }
+.pl-bars i::after { content: ""; display: block; height: 100%; background: var(--color-brand); transform-origin: left; transform: scaleX(0); animation: pl-fill 1.1s var(--ease-expo) infinite; }
+.pl-bars i:nth-child(2)::after { animation-delay: 0.14s; }
+.pl-bars i:nth-child(3)::after { animation-delay: 0.28s; }
+/* Leaving: the centre drops away, then the doors slide apart onto the hero. */
+#site-preloader[data-leaving] { background: transparent; pointer-events: none; }
+#site-preloader[data-leaving] .pl-door--l { animation: pl-open-l 600ms var(--pl-open) 60ms forwards; }
+#site-preloader[data-leaving] .pl-door--r { animation: pl-open-r 600ms var(--pl-open) 60ms forwards; }
+#site-preloader[data-leaving] .pl-center { animation: pl-center-out 260ms var(--ease-expo) forwards; }
+@keyframes pl-crack { from { transform: translate(0, 0); } }
+@keyframes pl-slam { from { scale: 1.14; opacity: 0; } }
+@keyframes pl-knock { from { translate: 9px 9px; opacity: 0; } }
+@keyframes pl-fill { 0% { transform: scaleX(0); opacity: 1; } 40%, 80% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes pl-open-l { to { transform: translateX(-62%); } }
+@keyframes pl-open-r { from { transform: translate(9px, -9px); } to { transform: translateX(62%); } }
+@keyframes pl-center-out { to { opacity: 0; transform: translateY(16px) scale(0.96); } }
+.preloader-piece { transform-box: fill-box; transform-origin: center; animation: preloader-piece-in 380ms var(--ease-expo) both; animation-delay: calc(40ms + var(--i, 0) * 35ms); }
 @keyframes preloader-piece-in { from { opacity: 0; transform: translate(-14%, 10%) scale(0.55); } to { opacity: 1; transform: none; } }
-@keyframes preloader-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes preloader-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes preloader-out { to { opacity: 0; visibility: hidden; transform: scale(1.02); } }
+@media (max-width: 767px) { .pl-mark { width: 5.75rem; height: 5.75rem; } }
+/* Entrances in the hero wait under the loader and start as it opens (REVEAL_SCRIPT waits for the same moment). */
+html[data-preload]:not([data-preload-leaving]) .enter-up { animation-play-state: paused; }
 
 /* ══════════════════════════════════════════════
    Hero slider and page banner
@@ -1119,7 +1152,7 @@ main .bg-brand.rounded-xl, main .bg-brand.rounded-2xl, main .bg-brand.rounded-3x
 main .type-section-title, main .type-section-title-lg { font-weight: 500; letter-spacing: -0.04em; }
 
 /* ═════════ Motion helpers (components/motion/Agx.tsx) ═════════ */
-.agx-word { display: inline-block; will-change: transform, filter, opacity; }
+.agx-word { display: inline-block; } /* no permanent will-change: it kept ~55 filter layers alive for the whole visit */
 .agx-odo { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
 .agx-odo-digit { display: inline-block; height: 1em; line-height: 1; overflow: hidden; vertical-align: baseline; }
 .agx-odo-col { display: flex; flex-direction: column; transform: translateY(0); transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--o, 0) * 90ms); }

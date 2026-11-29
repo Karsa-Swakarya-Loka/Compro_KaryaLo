@@ -2,7 +2,27 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import * as THREE from "three";
+import {
+  CanvasTexture,
+  DoubleSide,
+  DynamicDrawUsage,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Raycaster,
+  SRGBColorSpace,
+  Scene,
+  Sphere,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  type BufferAttribute,
+  type BufferGeometry,
+  type Material,
+  type Texture,
+} from "three";
 
 export interface BandProject {
   title: string;
@@ -178,12 +198,15 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
     if (cached) return resolve(cached);
     const img = new Image();
     img.decoding = "async";
-    img.onload = () => {
-      imageCache.set(src, img);
-      resolve(img);
-    };
-    img.onerror = () => resolve(null);
     img.src = src;
+    // decode() finishes the WebP decode off the main thread, so drawImage below does not decode synchronously.
+    img
+      .decode()
+      .then(() => {
+        imageCache.set(src, img);
+        resolve(img);
+      })
+      .catch(() => resolve(null));
   });
 }
 
@@ -229,12 +252,17 @@ export default function TwistBand({
     const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 810;
     const lowEnd = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
     // Same cap as R3F's dpr={[1, 1.5]}: past 1.5 the band looks the same but costs up to 78% more pixels.
-    const maxDpr = 1.5;
+    const maxDpr = lowEnd ? 1.25 : 1.5; // weak machines start one step lower instead of waiting for adapt()
     let dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-    const quality = mobile || lowEnd ? 0.6 : 1; // card texture: 1280×824 on desktop, 768×494 on phones
-    const SEG = mobile ? 16 : 24;
+    /*
+     * Card texture: 768×494 everywhere. The front card is ~380 CSS px wide on a desktop (~570 device px at
+     * the 1.5 DPR cap), so 1280px textures were 2× oversized: ten of them (+ mipmaps) took ~200 ms of GPU
+     * upload in one frame, which is the stall visitors felt as the band "sticking" on the first scroll.
+     */
+    const quality = 0.6;
+    const SEG = mobile || lowEnd ? 16 : 24;
 
-    const renderer = new THREE.WebGLRenderer({
+    const renderer = new WebGLRenderer({
       // MSAA is wasted work on high-density screens (the pixels are already tiny) and costly on phones.
       antialias: dpr < 1.5,
       alpha: true,
@@ -242,7 +270,7 @@ export default function TwistBand({
       powerPreference: mobile ? "default" : "high-performance",
     });
     renderer.setPixelRatio(dpr);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.outputColorSpace = SRGBColorSpace;
     // Unlit MeshBasicMaterial and a CSS floor shadow: no lights, so no shadow maps at all.
     renderer.shadowMap.enabled = false;
     // Every card is opaque (corners cut by alphaTest), so draw order does not matter: skip the per-frame sort.
@@ -272,9 +300,9 @@ export default function TwistBand({
     // last resort (a very slow connection), and then with whatever covers have arrived.
     const revealTimer = window.setTimeout(reveal, 8000);
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    const ring = new THREE.Group();
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(38, 1, 0.1, 100);
+    const ring = new Group();
     scene.add(ring);
 
     const list = projectsRef.current;
@@ -289,10 +317,10 @@ export default function TwistBand({
     // Landscape cards: the arc each card covers, at the browser window's proportions.
     const cardH = radius * span * (TEX_H / TEX_W);
 
-    const textures: THREE.CanvasTexture[] = [];
-    const materials: THREE.Material[] = [];
-    const geoms: THREE.BufferGeometry[] = [];
-    const cards: { mesh: THREE.Mesh; base: number; uv0: Float32Array }[] = [];
+    const textures: CanvasTexture[] = [];
+    const materials: Material[] = [];
+    const geoms: BufferGeometry[] = [];
+    const cards: { mesh: Mesh; base: number; uv0: Float32Array }[] = [];
     // Set whenever something visible changed; frames with nothing to show are skipped.
     let dirty = true;
 
@@ -312,12 +340,12 @@ export default function TwistBand({
       );
     };
     // Fixed bounds that contain a card wherever it is on the ring: no per-frame computeBoundingSphere.
-    const bounds = new THREE.Sphere(new THREE.Vector3(), radius + cardH);
+    const bounds = new Sphere(new Vector3(), radius + cardH);
 
     for (let i = 0; i < N; i++) {
-      const g = new THREE.PlaneGeometry(1, 1, SEG, 1);
+      const g = new PlaneGeometry(1, 1, SEG, 1);
       g.boundingSphere = bounds.clone();
-      (g.attributes.position as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
+      (g.attributes.position as BufferAttribute).setUsage(DynamicDrawUsage);
       geoms.push(g);
       const src = covers[i];
       const cached = src ? imageCache.get(src) : undefined;
@@ -328,8 +356,8 @@ export default function TwistBand({
        * chrome + screenshot) is drawn once, when the photo is there, in its own task.
        */
       const makeTexture = (canvas: HTMLCanvasElement) => {
-        const t = new THREE.CanvasTexture(canvas);
-        t.colorSpace = THREE.SRGBColorSpace;
+        const t = new CanvasTexture(canvas);
+        t.colorSpace = SRGBColorSpace;
         t.anisotropy = anisotropy;
         return t;
       };
@@ -343,7 +371,7 @@ export default function TwistBand({
       };
       const tex = makeTexture(cached || !src ? drawCover(cached ?? null, cardProject(i), placeholder, border, quality) : standIn());
       textures.push(tex);
-      const material = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, alphaTest: 0.5 });
+      const material = new MeshBasicMaterial({ map: tex, side: DoubleSide, alphaTest: 0.5 });
       if (src && !cached) {
         pendingCovers++;
         loadImage(src).then((img) => {
@@ -353,7 +381,7 @@ export default function TwistBand({
           const full = makeTexture(drawCover(img, cardProject(i), placeholder, border, quality));
           const old = material.map;
           material.map = full;
-          textures[textures.indexOf(old as THREE.CanvasTexture)] = full;
+          textures[textures.indexOf(old as CanvasTexture)] = full;
           old?.dispose();
           dirty = true;
         });
@@ -361,12 +389,12 @@ export default function TwistBand({
       material.onBeforeCompile = flipBackFaces;
       material.customProgramCacheKey = () => "twist-band-card";
       materials.push(material);
-      const mesh = new THREE.Mesh(g, material);
+      const mesh = new Mesh(g, material);
       mesh.userData.card = i;
       mesh.frustumCulled = false;
       ring.add(mesh);
       // Each vertex's original (u, v), kept once: positions are rewritten every frame.
-      const p0 = g.attributes.position as THREE.BufferAttribute;
+      const p0 = g.attributes.position as BufferAttribute;
       const uv0 = new Float32Array(p0.count * 2);
       for (let j = 0; j < p0.count; j++) {
         uv0[j * 2] = p0.getX(j) + 0.5;
@@ -384,7 +412,7 @@ export default function TwistBand({
     const tw = (twist * Math.PI) / 180;
     const layout = (rot: number) => {
       for (const { mesh, base, uv0 } of cards) {
-        const pos = (mesh.geometry as THREE.BufferGeometry).attributes.position as THREE.BufferAttribute;
+        const pos = (mesh.geometry as BufferGeometry).attributes.position as BufferAttribute;
         for (let j = 0; j < pos.count; j++) {
           const u = uv0[j * 2];
           const v = uv0[j * 2 + 1];
@@ -413,6 +441,7 @@ export default function TwistBand({
       camera.fov = (2 * Math.atan(halfH / dist) * 180) / Math.PI;
       camera.position.set(0, 0, dist);
       camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld(); // the auto-fit projects with it before the first render
       camera.updateProjectionMatrix();
     };
     resize();
@@ -439,8 +468,8 @@ export default function TwistBand({
     let downX = 0;
     let downY = 0;
     let moved = 0;
-    const raycaster = new THREE.Raycaster();
-    const ndc = new THREE.Vector2();
+    const raycaster = new Raycaster();
+    const ndc = new Vector2();
     const projectFor = (i: number) => {
       const all = projectsRef.current;
       return all.length ? all[i % all.length] : null;
@@ -461,14 +490,22 @@ export default function TwistBand({
         .map((p) => p.k);
       return front.includes(i) ? i : -1;
     };
+    // Called every frame: write styles only when they change, so a still pointer costs no style recalc.
+    let pillShown = false;
+    let cursor = "";
+    const setCursor = (c: string) => {
+      if (c !== cursor) canvas.style.cursor = cursor = c;
+    };
     const showPill = (i: number) => {
       const pill = pillRef.current;
       if (!pill) return;
       const p = i >= 0 ? projectFor(i) : null;
       if (!p) {
-        pill.style.opacity = "0";
+        if (pillShown) pill.style.opacity = "0";
+        pillShown = false;
         return;
       }
+      pillShown = true;
       if (pill.textContent !== p.title) pill.textContent = p.title;
       const r = mount.getBoundingClientRect();
       const pw = pill.offsetWidth;
@@ -489,18 +526,18 @@ export default function TwistBand({
       const i = pointerIn && !dragging ? pickCard() : -1;
       hoverIdx = i >= 0 && projectFor(i) ? i : -1;
       showPill(hoverIdx);
-      canvas.style.cursor = dragging ? "grabbing" : hoverIdx >= 0 ? "pointer" : "grab";
+      setCursor(dragging ? "grabbing" : hoverIdx >= 0 ? "pointer" : "grab");
     };
 
     // Keep the ring centred and sized to ~82% of the width (never more than ~86% of the height).
-    const tmp = new THREE.Vector3();
+    const tmp = new Vector3();
     let fitW = 0;
     let fitH = 0;
     const recenter = (snap: boolean) => {
       ring.updateMatrixWorld(true);
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       for (const { mesh } of cards) {
-        const pos = (mesh.geometry as THREE.BufferGeometry).attributes.position as THREE.BufferAttribute;
+        const pos = (mesh.geometry as BufferGeometry).attributes.position as BufferAttribute;
         for (const j of fitSamples) {
           tmp.fromBufferAttribute(pos, j).applyMatrix4(mesh.matrixWorld).project(camera);
           if (tmp.x < minX) minX = tmp.x;
@@ -529,16 +566,37 @@ export default function TwistBand({
         camera.updateProjectionMatrix();
       }
     };
-    const apply = (t: number, snap = false) => {
+    const apply = (t: number, snap = false, draw = true) => {
       const sway = reduced ? 0 : 1;
       ring.rotation.x = baseTilt + tiltOffset + Math.sin(t * 0.0004) * 0.03 * sway;
       ring.rotation.z = Math.sin(t * 0.0003) * 0.03 * sway;
       layout(rot);
       recenter(snap);
-      renderer.render(scene, camera);
+      if (draw) renderer.render(scene, camera);
+    };
+    /*
+     * Each finished card texture is sent to the GPU on a frame of its own while the canvas is still hidden,
+     * instead of all ten inside the first render (one ~200 ms GPU stall, felt as a frozen page).
+     */
+    const uploaded = new WeakSet<Texture>();
+    let compiled = false;
+    const uploadNext = () => {
+      if (!compiled) {
+        compiled = true;
+        renderer.compile(scene, camera); // the one shared card program, on a frame of its own too
+        return true;
+      }
+      for (const m of materials) {
+        const t = (m as MeshBasicMaterial).map;
+        if (!t || uploaded.has(t)) continue;
+        uploaded.add(t);
+        renderer.initTexture(t);
+        return true;
+      }
+      return false;
     };
 
-    canvas.style.cursor = "grab";
+    setCursor("grab");
     canvas.style.touchAction = "pan-y";
     const down = (e: PointerEvent) => {
       dragging = true;
@@ -547,7 +605,7 @@ export default function TwistBand({
       downY = lastY = e.clientY;
       moved = 0;
       showPill(-1);
-      canvas.style.cursor = "grabbing";
+      setCursor("grabbing");
       canvas.setPointerCapture(e.pointerId);
     };
     const move = (e: PointerEvent) => {
@@ -569,7 +627,7 @@ export default function TwistBand({
       if (dragging && Math.abs(dragDx) > 8 && idleSpeed) idle = Math.sign(dragDx) * idleSpeed;
       const wasDrag = moved > 6;
       dragging = false;
-      canvas.style.cursor = "grab";
+      setCursor("grab");
       try {
         canvas.releasePointerCapture(e.pointerId);
       } catch {}
@@ -638,14 +696,15 @@ export default function TwistBand({
     const loop = (t: number) => {
       if (disposed) return;
       raf = requestAnimationFrame(loop);
-      // Also nothing to draw while the canvas is still hidden waiting for its covers (the preview shows instead).
-      if (!visible || pageHidden || contextLost || (!revealed && pendingCovers > 0)) {
+      if (!visible || pageHidden || contextLost) {
         lastT = 0;
         return;
       }
       // Until the canvas is shown, hold the preview's pose: no spin, no sway. Covers that arrived
-      // still get drawn, so the first visible frame matches the still exactly.
+      // are uploaded one per frame; nothing is drawn until every cover is in (the preview shows instead),
+      // so the first visible frame matches the still exactly.
       if (!revealed) {
+        if (uploadNext() || pendingCovers > 0) return;
         if (dirty) {
           apply(0, true);
           dirty = false;
@@ -670,7 +729,8 @@ export default function TwistBand({
         adapt(t);
       }
     };
-    for (let i = 0; i < 6; i++) apply(0, true);
+    // Settle the auto-fit (it converges over a few passes) without drawing: the canvas is hidden anyway.
+    for (let i = 0; i < 6; i++) apply(0, true, false);
     raf = requestAnimationFrame(loop);
 
     return () => {
