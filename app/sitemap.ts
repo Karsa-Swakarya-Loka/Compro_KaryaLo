@@ -21,8 +21,8 @@ import { absoluteUrl, languageAlternates, routeSeo, routeUpdatedAt, type RouteKe
 /** Images that belong to a specific route, in the order they appear on it. */
 const routeImages: Partial<Record<RouteKey, string[]>> = {
   home: ["/images/hero-centerpiece.webp", "/images/process-blueprint.webp", "/images/legal-trust.webp"],
-  services: ["/images/pdf/acc-dev.webp", "/images/pdf/design-brand-v4.webp", "/images/pdf/iot-monitor-v4.webp"],
-  about: ["/images/pdf/team-why-v2.webp", "/images/legal-trust.webp"],
+  services: ["/images/pdf/acc-dev-v2.webp", "/images/pdf/design-brand-v5.webp", "/images/pdf/iot-monitor-v5.webp"],
+  about: ["/images/pdf/support-team.webp", "/images/legal-trust.webp"],
   portfolio: portfolioData.id.map((project) => project.coverImage),
   products: productsData.id.map((product) => product.image),
 };

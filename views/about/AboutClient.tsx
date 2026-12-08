@@ -171,7 +171,7 @@ export default function AboutClient({ lang }: { lang: Locale }) {
           <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
             <FlyIn side="left" className="relative hidden lg:col-span-5 lg:block">
               <div className="agx-photo agx-tilt-l sticky top-28 aspect-[4/5] w-full">
-                <Image src="/images/pdf/team-about-v3.webp" alt="" fill sizes="(min-width: 1024px) 32rem, 100vw" className="object-cover object-[50%_30%]" />
+                <Image src="/images/pdf/advantage.webp" alt="" fill sizes="(min-width: 1024px) 32rem, 100vw" className="object-cover object-[50%_30%]" />
               </div>
             </FlyIn>
 
