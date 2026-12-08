@@ -70,17 +70,21 @@ const SUB_ICONS: Record<string, LucideIcon> = {
 /*
   Landscape photographs chosen for the frames they fill on this page, so each
   one covers its box edge to edge instead of floating over a blurred copy of
-  itself. Stock photos under the Unsplash License; decoration, not evidence.
+  itself. Generated still lifes (2026-12-08), no people; decoration, not evidence.
 */
 const SUPPORT_IMAGES: Record<SupportService["id"], { src: string; position: string }> = {
-  maintenance: { src: "/images/services/maintenance.webp", position: "55% 50%" },
-  scoping: { src: "/images/services/scoping.webp", position: "50% 45%" },
+  maintenance: { src: "/images/services/maintenance-v2.webp", position: "50% 50%" },
+  scoping: { src: "/images/services/scoping-v2.webp", position: "50% 50%" },
 };
 
-/* Per-field photo on this page; a field not listed keeps its image from data/services.ts. */
+/*
+  Per-field photo on this page (large photo and overview thumbnail); a field not
+  listed keeps its image from data/services.ts, which the home page also uses.
+*/
 const PILLAR_PHOTOS: Record<string, { src: string; position: string }> = {
-  "creative-design": { src: "/images/services/design-studio.webp", position: "40% 50%" },
-  "iot-hardware": { src: "/images/services/iot-lab.webp", position: "55% 50%" },
+  "digital-engineering": { src: "/images/services/software.webp", position: "50% 50%" },
+  "creative-design": { src: "/images/services/design-studio-v2.webp", position: "50% 50%" },
+  "iot-hardware": { src: "/images/services/iot-lab-v2.webp", position: "50% 50%" },
 };
 
 /** `/images/portofolio/alina-store.webp` → `/images/band/alina-store-768.webp`, the hero band's copy. */
@@ -133,15 +137,15 @@ export default function ServicesClient({ lang }: { lang: Locale }) {
       id: pillar.id as string,
       title: pillar.name,
       body: pillar.focus,
-      image: pillar.image,
-      focus: SERVICE_FOCUS_THUMB[pillar.id] ?? "50% 50%",
+      image: PILLAR_PHOTOS[pillar.id]?.src ?? pillar.image,
+      focus: PILLAR_PHOTOS[pillar.id]?.position ?? SERVICE_FOCUS_THUMB[pillar.id] ?? "50% 50%",
     })),
     {
       id: "support",
       title: copy.support.heading,
       body: copy.support.intro,
-      image: "/images/pdf/team-why-v2.webp",
-      focus: "50% 40%",
+      image: "/images/services/support.webp",
+      focus: "50% 50%",
     },
   ];
 
@@ -178,7 +182,7 @@ export default function ServicesClient({ lang }: { lang: Locale }) {
         {/* 16:9 on phones (not 4:3): the photo is ~2.4:1 and a 4:3 crop cut off the people at either end. */}
         <FlyIn className="relative aspect-[16/9] lg:aspect-[21/9]">
           <div className="agx-photo h-full w-full">
-            <Image src="/images/services/team-hero-v2.webp" alt="" fill sizes="(min-width: 1344px) 80rem, 100vw" className="object-cover" style={{ objectPosition: "50% 50%" }} />
+            <Image src="/images/services/team-hero-v4.webp" alt="" fill sizes="(min-width: 1344px) 80rem, 100vw" className="object-cover" style={{ objectPosition: "50% 50%" }} />
           </div>
         </FlyIn>
       </div>

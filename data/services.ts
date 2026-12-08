@@ -44,7 +44,7 @@ const servicesId: ServicePillar[] = [
     name: "Pengembangan Software & Aplikasi",
     shortName: "Software & Aplikasi",
     focus: "Website, aplikasi, dan sistem internal untuk operasional harian bisnis Anda, yang tetap bisa dikembangkan saat bisnis bertumbuh.",
-    image: "/images/pdf/acc-dev.webp",
+    image: "/images/pdf/acc-dev-v2.webp",
     imageAlt: "Laptop di atas meja kantor menampilkan dashboard laporan kinerja perusahaan, dengan ponsel dan buku catatan di sampingnya.",
     subServices: [
       {
@@ -74,7 +74,7 @@ const servicesId: ServicePillar[] = [
     name: "Desain, Identitas Merek, Foto & Video",
     shortName: "Desain & Kreatif",
     focus: "Desain produk digital, identitas merek, serta foto dan video, agar pesan bisnis Anda jelas, produk mudah dipakai, dan tampilan merek seragam.",
-    image: "/images/pdf/design-brand-v4.webp",
+    image: "/images/pdf/design-brand-v5.webp",
     imageAlt: "Tampilan aplikasi KaryaLo di layar tablet, dengan contoh palet warna biru, huruf, dan deretan ikon aplikasi di sampingnya.",
     subServices: [
       {
@@ -110,7 +110,7 @@ const servicesId: ServicePillar[] = [
     name: "IoT, Jaringan & Perangkat Keras",
     shortName: "IoT & Perangkat",
     focus: "Hubungkan sensor dan perangkat lapangan dengan dashboard untuk memantau kondisi operasional, serta penuhi kebutuhan komputer dan perangkat jaringan kantor Anda dari satu mitra.",
-    image: "/images/pdf/iot-monitor-v4.webp",
+    image: "/images/pdf/iot-monitor-v5.webp",
     imageAlt: "Perangkat sensor putih dengan antena di atas meja, di sebelahnya kartu dashboard Monitoring Lapangan yang menampilkan suhu, kelembapan, dan status normal.",
     subServices: [
       {

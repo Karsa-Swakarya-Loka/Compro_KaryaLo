@@ -34,16 +34,16 @@ import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
   Illustration per industry. A missing entry just renders no photo.
   On desktop the frame is portrait (~470×730), so a landscape photo covering it
   is drawn far wider than the column: `wide` asks for a larger file so it stays sharp.
-  The 2026-11-20 photos are all 16:9, so `position` picks the slice that keeps the
-  person and what they are working with in the portrait frame.
+  The 2026-12-08 photos are all 16:9, so `position` picks the slice that keeps the
+  workspace or object the scene is about in the portrait frame.
 */
 const IMAGES: Record<string, { src: string; position?: string; wide?: boolean }> = {
-  retail: { src: "/images/industry/retail-v2.webp", position: "30% 50%", wide: true },
-  corporate: { src: "/images/industry/corporate-v2.webp", position: "41% 50%", wide: true },
-  "digital-products": { src: "/images/industry/digital-products-v2.webp", position: "73% 50%", wide: true },
-  distribution: { src: "/images/industry/distribution-v2.webp", position: "73% 50%", wide: true },
-  manufacturing: { src: "/images/industry/manufacturing-v2.webp", position: "84% 50%", wide: true },
-  property: { src: "/images/industry/property-v2.webp", position: "76% 50%", wide: true },
+  retail: { src: "/images/industry/retail-v3.webp", position: "40% 50%", wide: true },
+  corporate: { src: "/images/industry/corporate-v3.webp", position: "60% 50%", wide: true },
+  "digital-products": { src: "/images/industry/digital-products-v3.webp", position: "40% 50%", wide: true },
+  distribution: { src: "/images/industry/distribution-v3.webp", position: "75% 50%", wide: true },
+  manufacturing: { src: "/images/industry/manufacturing-v3.webp", position: "45% 50%", wide: true },
+  property: { src: "/images/industry/property-v3.webp", position: "30% 50%", wide: true },
 };
 
 /** Small uppercase label over its content. */

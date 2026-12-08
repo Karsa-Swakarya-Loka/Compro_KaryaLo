@@ -26,7 +26,7 @@ export default function AdvantageSection({ lang }: { lang: Locale }) {
         <div className="mt-14 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
           <FlyIn side="left" className="relative hidden aspect-[4/5] lg:col-span-4 lg:block">
             <div className="agx-photo agx-tilt-l h-full">
-              <Image src="/images/pdf/team-about-v3.webp" alt="" fill sizes="(min-width: 1024px) 26rem, 100vw" className="object-cover object-[50%_30%]" />
+              <Image src="/images/pdf/advantage.webp" alt="" fill sizes="(min-width: 1024px) 26rem, 100vw" className="object-cover object-[50%_30%]" />
             </div>
           </FlyIn>
 

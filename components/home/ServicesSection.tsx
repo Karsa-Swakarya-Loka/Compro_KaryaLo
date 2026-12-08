@@ -29,7 +29,7 @@ export default function ServicesSection({ lang }: { lang: Locale }) {
       key: "support",
       title: maintenance.name,
       body: maintenance.description,
-      image: "/images/pdf/desk-contact-v2.webp",
+      image: "/images/pdf/support-maintenance.webp",
       focus: "50% 50%",
       href: "/services#support",
     },
