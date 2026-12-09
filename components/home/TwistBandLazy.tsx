@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { preload } from "react-dom";
 import type { BandProject } from "@/components/home/TwistBand";
 import { holdPreloader } from "@/components/layout/preloaderHold";
 
@@ -83,6 +84,11 @@ export default function TwistBandLazy({ projects }: { projects: BandProject[] })
     releaseRef.current?.();
     releaseRef.current = null;
   }, []);
+
+  // The poster is the home page's LCP image: hint it to the browser at the right size per breakpoint,
+  // instead of letting the 28px navbar logo take the only image preload.
+  preload("/images/band/poster-mobile.webp", { as: "image", media: "(max-width: 809px)", fetchPriority: "high" });
+  preload("/images/band/poster-desktop.webp", { as: "image", media: "(min-width: 810px)", fetchPriority: "high" });
 
   return (
     <div className="agx-twist" data-ready={ready ? "" : undefined}>

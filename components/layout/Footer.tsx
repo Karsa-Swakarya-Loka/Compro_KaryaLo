@@ -50,7 +50,7 @@ export default function Footer({ lang }: { lang: Locale }) {
                 <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />
                 <span>
                   {siteConfig.address}{" "}
-                  <a href={siteConfig.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-white underline-offset-4 hover:underline">
+                  <a href={siteConfig.gbpUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-white underline-offset-4 hover:underline">
                     Google Maps <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                   </a>
                 </span>
@@ -62,6 +62,23 @@ export default function Footer({ lang }: { lang: Locale }) {
               <li className="flex items-start gap-2.5">
                 <Clock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />
                 <span>{text.workingHours}</span>
+              </li>
+              {/* Official profiles (also the schema `sameAs`): visible links help search engines and AI tie them to this site. */}
+              <li className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-[1.625rem]">
+                {[
+                  { label: "LinkedIn", href: siteConfig.linkedinUrl },
+                  { label: "Instagram", href: siteConfig.instagramUrl },
+                ].map((profile) => (
+                  <a
+                    key={profile.label}
+                    href={profile.href}
+                    target="_blank"
+                    rel="noopener noreferrer me"
+                    className="inline-flex min-h-11 items-center gap-0.5 font-medium text-white underline-offset-4 hover:underline"
+                  >
+                    {profile.label} <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                  </a>
+                ))}
               </li>
             </ul>
           </RevealItem>

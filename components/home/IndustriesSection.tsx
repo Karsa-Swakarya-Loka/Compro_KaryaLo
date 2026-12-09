@@ -115,7 +115,7 @@ export default function IndustriesSection({ lang }: { lang: Locale }) {
 
           <div key={current.id} id="ind-panel" role="tabpanel" aria-labelledby={`ind-tab-${current.id}`} className="agx-ind-card agx-swap">
             <div className="agx-ind-photo">
-              <Image src={`/images/industry/${current.id}-v3.webp`} alt="" fill sizes="(min-width: 1024px) 44vw, 100vw" className="object-cover" style={{ objectPosition: PHOTO_POSITION[current.id] }} />
+              <Image src={`/images/industry/${current.id}-v3.webp`} alt={current.name} fill sizes="(min-width: 1024px) 44vw, 100vw" className="object-cover" style={{ objectPosition: PHOTO_POSITION[current.id] }} />
               <div className="agx-ind-photo-tag">
                 <span className="agx-ind-photo-icon" aria-hidden="true"><Icon size={18} /></span>
                 <span>{current.name}</span>

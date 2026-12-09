@@ -7,6 +7,9 @@ import type { NextConfig } from "next";
  * inline Next.js bootstrap scripts, so a correct policy needs per-request nonces
  * wired through middleware. Adding a broad `unsafe-inline` policy would look
  * like protection while providing very little, so it is left for a follow-up.
+ * What is set is a minimal policy with only the directives that don't touch
+ * scripts or styles (so static prerendering stays): no framing by other sites,
+ * no <base> hijacking, no plugins.
  */
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -15,6 +18,7 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
   // Inert over plain HTTP locally; takes effect once served over HTTPS.
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
 ];
 
 const nextConfig: NextConfig = {

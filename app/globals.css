@@ -1157,6 +1157,7 @@ main .type-section-title, main .type-section-title-lg { font-weight: 500; letter
 .agx-odo-digit { display: inline-block; height: 1em; line-height: 1; overflow: hidden; vertical-align: baseline; }
 .agx-odo-col { display: flex; flex-direction: column; transform: translateY(0); transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--o, 0) * 90ms); }
 .agx-odo-col > span { display: block; height: 1em; line-height: 1; }
+.agx-odo-col > span::before, .agx-odo-ch::before { content: attr(data-n); }
 .agx-odo[data-on] .agx-odo-col { transform: translateY(calc(var(--d) * -1em)); }
 @media (scripting: none) { .agx-odo-col { transform: translateY(calc(var(--d) * -1em)); } }
 /* Reduced motion: show the final digits straight away (decided in CSS, so server and client HTML agree). */

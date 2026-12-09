@@ -110,7 +110,7 @@ function MacThumb({ title, url, src }: { title: string; url: string; src: string
         <span className="mac-url"><Lock /><span>{url}</span></span>
       </span>
       <span className="mac-viewport block">
-        <Image src={src} alt="" fill sizes="416px" className="!object-contain" />
+        <Image src={src} alt={title} fill sizes="416px" className="!object-contain" />
       </span>
     </span>
   );
@@ -182,7 +182,7 @@ export default function ServicesClient({ lang }: { lang: Locale }) {
         {/* 16:9 on phones (not 4:3): the photo is ~2.4:1 and a 4:3 crop cut off the people at either end. */}
         <FlyIn className="relative aspect-[16/9] lg:aspect-[21/9]">
           <div className="agx-photo h-full w-full">
-            <Image src="/images/services/team-hero-v4.webp" alt="" fill sizes="(min-width: 1344px) 80rem, 100vw" className="object-cover" style={{ objectPosition: "50% 50%" }} />
+            <Image src="/images/services/team-hero-v4.webp" alt={lang === "en" ? "Team desk with laptops showing interface designs and a wireframe board on the wall" : "Meja kerja tim dengan laptop berisi desain antarmuka dan papan wireframe di dinding"} fill sizes="(min-width: 1344px) 80rem, 100vw" className="object-cover" style={{ objectPosition: "50% 50%" }} />
           </div>
         </FlyIn>
       </div>
@@ -423,7 +423,7 @@ export default function ServicesClient({ lang }: { lang: Locale }) {
                   <div className="agx-panel-media">
                     <Image
                       src={SUPPORT_IMAGES[service.id].src}
-                      alt=""
+                      alt={service.name}
                       fill
                       sizes="(min-width: 900px) 45vw, 100vw"
                       className="object-cover"

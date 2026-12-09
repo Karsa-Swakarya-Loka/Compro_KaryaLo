@@ -132,7 +132,7 @@ export default function IndustryPage({ lang }: { lang: Locale }) {
                           <div className="agx-photo relative aspect-[4/3] h-full lg:aspect-auto lg:min-h-[26rem]">
                             <Image
                               src={image.src}
-                              alt=""
+                              alt={industry.name}
                               fill
                               sizes={image.wide ? "(min-width: 1024px) 75rem, 100vw" : "(min-width: 1024px) 50vw, 100vw"}
                               className="object-cover"

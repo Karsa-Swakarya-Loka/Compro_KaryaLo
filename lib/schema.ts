@@ -1,6 +1,6 @@
 import { siteConfig, siteText } from "@/config/site";
 import { getServices } from "@/data/services";
-import { getPortfolio, type ProjectItem } from "@/data/portfolio";
+import { getPortfolio, portfolioUpdatedAt, type ProjectItem } from "@/data/portfolio";
 import { getProducts } from "@/data/products";
 import { getFaq } from "@/data/faq";
 import { commonCopy } from "@/content/common";
@@ -51,13 +51,16 @@ export function organizationSchema(lang: Locale) {
     legalName: siteConfig.companyName,
     description: siteText[lang].description,
     slogan: siteText[lang].tagline,
-    url: urlFor(lang, "/"),
-    logo: absoluteUrl("/icon.png"),
+    // One entity, one URL: the root, whichever language page emits this node.
+    url: `${siteConfig.url}/`,
+    logo: { "@type": "ImageObject", "@id": `${siteConfig.url}/#logo`, url: absoluteUrl("/icon.png"), width: 512, height: 512 },
     image: absoluteUrl("/images/hero-centerpiece.webp"),
     email: siteConfig.email,
     telephone: siteConfig.phone.replace(/\s/g, "-"),
     address: postalAddress,
-    hasMap: siteConfig.mapsUrl,
+    hasMap: siteConfig.gbpUrl,
+    // Pin of the Google Business Profile listing.
+    geo: { "@type": "GeoCoordinates", latitude: siteConfig.geo.latitude, longitude: siteConfig.geo.longitude },
     // Legal entity established by the SK Kementerian Hukum listed under `identifier`.
     foundingDate: siteConfig.foundingDate,
     contactPoint: [
@@ -96,7 +99,7 @@ export function organizationSchema(lang: Locale) {
       { "@type": "PropertyValue", name: "KBLI", value: siteText[lang].kbli },
       { "@type": "PropertyValue", name: "SK Kementerian Hukum RI", value: siteConfig.skAhu },
     ],
-    // Populated once the Google Business Profile and LinkedIn page exist.
+    // Google Business Profile, LinkedIn and Instagram.
     ...(siteConfig.sameAs.length > 0 ? { sameAs: siteConfig.sameAs } : {}),
   };
 }
@@ -105,7 +108,7 @@ export const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": WEBSITE_ID,
-  url: siteConfig.url,
+  url: `${siteConfig.url}/`,
   name: siteConfig.brandName,
   inLanguage: ["id-ID", "en"],
   publisher: { "@id": ORG_ID },
@@ -113,9 +116,12 @@ export const websiteSchema = {
 
 /** Breadcrumb trail. Home is always position 1. Paths are language-neutral. */
 export function breadcrumbSchema(lang: Locale, trail: { name: string; path: string }[]) {
+  // The last crumb is the page itself; its URL anchors the list's @id so the page node can point at it.
+  const pageUrl = urlFor(lang, trail[trail.length - 1]?.path ?? "/");
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    "@id": `${pageUrl}#breadcrumb`,
     itemListElement: [
       { "@type": "ListItem", position: 1, name: commonCopy[lang].home, item: urlFor(lang, "/") },
       ...trail.map((crumb, index) => ({
@@ -140,6 +146,7 @@ export function servicesSchema(lang: Locale) {
     "@context": "https://schema.org",
     "@type": "Service",
     "@id": `${urlFor(lang, "/services")}#${pillar.id}`,
+    url: `${urlFor(lang, "/services")}#${pillar.id}`,
     name: pillar.name,
     serviceType: pillar.shortName,
     description: pillar.focus,
@@ -164,6 +171,24 @@ export function servicesSchema(lang: Locale) {
   }));
 }
 
+/** The /services page itself, whose main entities are the service pillars above. */
+export function servicesPageSchema(lang: Locale) {
+  const url = urlFor(lang, "/services");
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: routeSeo.services.text[lang].title,
+    description: routeSeo.services.text[lang].description,
+    inLanguage: schemaLang[lang],
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": ORG_ID },
+    breadcrumb: { "@id": `${url}#breadcrumb` },
+    mainEntity: getServices(lang).map((pillar) => ({ "@id": `${url}#${pillar.id}` })),
+  };
+}
+
 /** The portfolio index as a collection of case studies. */
 export function portfolioCollectionSchema(lang: Locale) {
   const portfolio = getPortfolio(lang);
@@ -171,9 +196,10 @@ export function portfolioCollectionSchema(lang: Locale) {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "@id": url,
+    "@id": `${url}#webpage`,
     url,
     name: `Portfolio ${siteConfig.brandName}`,
+    breadcrumb: { "@id": `${url}#breadcrumb` },
     description: routeSeo.portfolio.text[lang].description,
     inLanguage: schemaLang[lang],
     isPartOf: { "@id": WEBSITE_ID },
@@ -187,7 +213,7 @@ export function portfolioCollectionSchema(lang: Locale) {
         url: urlFor(lang, `/portfolio/${project.slug}`),
         item: {
           "@type": "CreativeWork",
-          "@id": urlFor(lang, `/portfolio/${project.slug}`),
+          "@id": `${urlFor(lang, `/portfolio/${project.slug}`)}#work`,
           name: project.title,
           description: project.summary,
           image: absoluteUrl(project.coverImage),
@@ -202,43 +228,68 @@ export function portfolioCollectionSchema(lang: Locale) {
   };
 }
 
-/** A single case study page. */
+/**
+ * A single case study: the page (WebPage) and the project it describes (CreativeWork)
+ * are separate nodes, so "the page" and "the work" don't merge into one entity.
+ */
 export function caseStudySchema(project: ProjectItem, lang: Locale) {
   const url = urlFor(lang, `/portfolio/${project.slug}`);
-  return {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    "@id": url,
-    url,
-    name: project.title,
-    headline: project.title,
-    description: project.summary,
-    image: absoluteUrl(project.coverImage),
-    dateCreated: project.year,
-    genre: project.categoryLabel,
-    keywords: project.tags.join(", "),
-    inLanguage: schemaLang[lang],
-    creator: { "@id": ORG_ID },
-    provider: { "@id": ORG_ID },
-    isPartOf: { "@id": urlFor(lang, "/portfolio") },
-    about: { "@type": "Thing", name: project.categoryLabel },
-  };
+  const workId = `${url}#work`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      url,
+      name: project.title,
+      description: project.summary,
+      inLanguage: schemaLang[lang],
+      isPartOf: { "@id": WEBSITE_ID },
+      breadcrumb: { "@id": `${url}#breadcrumb` },
+      mainEntity: { "@id": workId },
+      dateModified: portfolioUpdatedAt,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      "@id": workId,
+      url,
+      name: project.title,
+      headline: project.title,
+      description: project.summary,
+      image: absoluteUrl(project.coverImage),
+      dateCreated: project.year,
+      dateModified: portfolioUpdatedAt,
+      genre: project.categoryLabel,
+      keywords: project.tags.join(", "),
+      inLanguage: schemaLang[lang],
+      creator: { "@id": ORG_ID },
+      provider: { "@id": ORG_ID },
+      mainEntityOfPage: { "@id": `${url}#webpage` },
+      about: { "@type": "Thing", name: project.categoryLabel },
+    },
+  ];
 }
 
 /** Simple page-type wrapper used by /about, /industry and /contact. */
 export function pageSchema(type: "AboutPage" | "ContactPage" | "WebPage", key: RouteKey, lang: Locale) {
   const route = routeSeo[key];
   const url = urlFor(lang, route.path);
+  // What the page is mainly about: the company (about/contact) or the platform list (products).
+  const mainEntity =
+    type === "AboutPage" || type === "ContactPage" ? ORG_ID : key === "products" ? `${url}#platforms` : undefined;
   return {
     "@context": "https://schema.org",
     "@type": type,
-    "@id": url,
+    "@id": `${url}#webpage`,
     url,
     name: route.text[lang].title,
     description: route.text[lang].description,
     inLanguage: schemaLang[lang],
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": ORG_ID },
+    breadcrumb: { "@id": `${url}#breadcrumb` },
+    ...(mainEntity ? { mainEntity: { "@id": mainEntity } } : {}),
   };
 }
 
@@ -253,7 +304,8 @@ export function faqSchema(lang: Locale) {
     "@type": "FAQPage",
     "@id": `${urlFor(lang, "/")}#faq`,
     inLanguage: schemaLang[lang],
-    isPartOf: { "@id": WEBSITE_ID },
+    // Part of the home page node, not a second standalone page entity.
+    isPartOf: { "@id": `${urlFor(lang, "/")}#webpage` },
     mainEntity: getFaq(lang).map((item) => ({
       "@type": "Question",
       name: item.question,

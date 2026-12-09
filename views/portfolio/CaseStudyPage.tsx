@@ -134,7 +134,7 @@ export default function CaseStudyPage({ lang, slug }: { lang: Locale; slug: stri
     <main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col">
       <JsonLd
         data={[
-          caseStudySchema(project, lang),
+          ...caseStudySchema(project, lang),
           breadcrumbSchema(lang, [
             { name: lang === "id" ? "Portofolio" : "Portfolio", path: "/portfolio" },
             { name: project.title, path: `/portfolio/${project.slug}` },

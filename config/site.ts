@@ -34,11 +34,20 @@ export const siteConfig = {
   companyProfilePdf: "/downloads/Company-Profile-KaryaLo.pdf",
   phone,
   /**
-   * Public profiles that independently corroborate this entity, used for schema `sameAs`.
-   * Google Business Profile is confirmed (same listing as `mapsUrl`). Add the LinkedIn
-   * company page URL here once it exists.
+   * Google Business Profile listing (name on the listing: "Karsa Swakarya Loka").
+   * `gbpUrl` is the stable CID form of the same place as `mapsUrl`; `geo` is the pin
+   * of that listing, taken from the Maps place URL (not an estimate).
    */
-  sameAs: ["https://maps.app.goo.gl/3YrD56ctLmne1fGR8"] as string[],
+  gbpUrl: "https://www.google.com/maps?cid=7828136446585953298",
+  geo: { latitude: -6.3417896, longitude: 106.9207472 },
+  linkedinUrl: "https://www.linkedin.com/in/karyalo-digital-solution-38783840a",
+  instagramUrl: "https://www.instagram.com/karyalodigitalsolution/",
+  /** Public profiles that independently corroborate this entity, used for schema `sameAs`. */
+  sameAs: [
+    "https://www.google.com/maps?cid=7828136446585953298",
+    "https://www.linkedin.com/in/karyalo-digital-solution-38783840a",
+    "https://www.instagram.com/karyalodigitalsolution/",
+  ] as string[],
 };
 
 /**

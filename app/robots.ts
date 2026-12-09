@@ -41,6 +41,5 @@ export default function robots(): MetadataRoute.Robots {
       ...TRAINING_ONLY_CRAWLERS.map((userAgent) => ({ userAgent, disallow: "/" })),
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,
-    host: siteConfig.url,
   };
 }

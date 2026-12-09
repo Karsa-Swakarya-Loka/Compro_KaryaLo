@@ -60,14 +60,14 @@ export const routeSeo: Record<RouteKey, RouteSeo> = {
     changeFrequency: "monthly",
     text: {
       id: {
-        title: "IT Agency & Software House Bekasi: Web, Desain, IoT",
+        title: "IT Agency & Software House Bekasi: Web & IoT",
         description:
           "KaryaLo, IT agency dan software house di Bekasi: website, aplikasi, desain UI/UX, foto & video, IoT, serta pengadaan komputer dan perangkat jaringan MikroTik.",
       },
       en: {
-        title: "IT Agency & Software House in Bekasi: Web, Design, IoT",
+        title: "IT Agency & Software House in Bekasi: Web & IoT",
         description:
-          "KaryaLo is an IT agency and software house in Bekasi: websites, apps, UI/UX design, photo & video, IoT, and supply of computers and MikroTik networking hardware.",
+          "KaryaLo, an IT agency and software house in Bekasi: websites, apps, UI/UX design, photo & video, IoT, and computer and MikroTik networking supply.",
       },
     },
   },
@@ -96,15 +96,15 @@ export const routeSeo: Record<RouteKey, RouteSeo> = {
     changeFrequency: "monthly",
     text: {
       id: {
-        title: "Layanan IT Agency: Software, Desain, Foto/Video & IoT",
+        title: "Layanan IT: Software, Desain, Foto/Video & IoT",
         description:
-          "Pengembangan website dan aplikasi, desain UI/UX, identitas merek, foto dan video, IoT, serta pengadaan komputer dan perangkat jaringan MikroTik untuk bisnis Anda.",
+          "Pembuatan website dan aplikasi, desain UI/UX, identitas merek, foto dan video, IoT, serta pengadaan komputer dan jaringan MikroTik untuk bisnis Anda.",
         breadcrumb: "Layanan",
       },
       en: {
-        title: "IT Agency Services: Software, Design, Photo/Video & IoT",
+        title: "IT Services: Software, Design, Photo/Video & IoT",
         description:
-          "Website and app development, UI/UX, brand identity, photo and video, IoT, and computer and MikroTik networking supply from KaryaLo, with scoping and post-launch maintenance.",
+          "Website and app development, UI/UX, brand identity, photo and video, IoT, and MikroTik networking supply, with scoping and post-launch maintenance.",
         breadcrumb: "Services",
       },
     },
@@ -140,7 +140,7 @@ export const routeSeo: Record<RouteKey, RouteSeo> = {
         breadcrumb: "Industri",
       },
       en: {
-        title: "Solutions by Industry: Retail, Logistics, Manufacturing",
+        title: "Solutions for Retail, Logistics & Manufacturing",
         description:
           "Explore software, design, and IoT applications for retail, corporate services, digital products, logistics, manufacturing, and building management.",
         breadcrumb: "Industries",
@@ -260,6 +260,19 @@ export function languageAlternates(path: string): Record<string, string> {
 }
 
 /**
+ * Keeps a meta description within ~160 characters (Google's snippet width): cut at the last full
+ * sentence when one fits, otherwise at a word boundary with an ellipsis. Page copy is unchanged.
+ */
+export function clipDescription(text: string, max = 160): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const stop = cut.lastIndexOf(". ");
+  if (stop > 90) return cut.slice(0, stop + 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,:;(]+$/, "")}…`;
+}
+
+/**
  * Metadata for any page: canonical, hreflang alternates, and the
  * OpenGraph/Twitter pair. The brand name is appended by the layout's title
  * template, so `title` stays short enough to survive SERP truncation.
@@ -275,6 +288,7 @@ export function pageMetadata({
   title: string;
   description: string;
 }): Metadata {
+  description = clipDescription(description);
   const canonical = localePath(lang, path);
   const cardAlt = `${siteConfig.brandName} | ${siteText[lang].tagline}`;
   return {

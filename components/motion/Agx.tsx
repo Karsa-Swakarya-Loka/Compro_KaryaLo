@@ -30,13 +30,15 @@ export function Odometer({ value, className }: { value: string; className?: stri
   const on = useInView(ref, { once: true, margin: "0px 0px -40px 0px" });
   let digitIndex = 0;
   return (
-    <span ref={ref} className={`agx-odo ${className ?? ""}`} aria-label={value} role="img" data-on={on ? "" : undefined}>
+    <span ref={ref} className={`agx-odo ${className ?? ""}`} data-on={on ? "" : undefined}>
+      {/* The figure as real text, once: read by screen readers, search engines and AI crawlers.
+          The rolling digits below are decoration; their 0-9 columns are CSS-generated content
+          (::before), so they never appear in the page text as "0 1 2 3 4 5 6 7 8 9". */}
+      <span className="sr-only">{value}</span>
       {value.split("").map((char, i) => {
         if (!/\d/.test(char)) {
           return (
-            <span key={i} aria-hidden="true">
-              {char}
-            </span>
+            <span key={i} className="agx-odo-ch" data-n={char} aria-hidden="true" />
           );
         }
         const d = Number(char);
@@ -45,7 +47,7 @@ export function Odometer({ value, className }: { value: string; className?: stri
           <span key={i} className="agx-odo-digit" aria-hidden="true">
             <span className="agx-odo-col" style={{ "--d": d, "--o": order } as CSSProperties}>
               {"0123456789".split("").map((n) => (
-                <span key={n}>{n}</span>
+                <span key={n} data-n={n} />
               ))}
             </span>
           </span>

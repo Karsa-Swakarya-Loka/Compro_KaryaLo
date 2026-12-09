@@ -231,7 +231,7 @@ export default function Navbar({ lang }: { lang: Locale }) {
     <div className="nav-surface" data-scrolled={scrolled ? "" : undefined}>
       <header className="agx-nav">
         <Link href={homeHref} className="agx-logo" onClick={() => setOpen(false)}>
-          <Image src="/images/icon-karyalo.png" alt="" width={2390} height={3354} preload sizes="28px" className="h-9 w-auto shrink-0" />
+          <Image src="/images/icon-karyalo.png" alt="" width={2390} height={3354} sizes="28px" className="h-9 w-auto shrink-0" />
           <span className="agx-logo-word">
             Karya<span>Lo</span>
           </span>
