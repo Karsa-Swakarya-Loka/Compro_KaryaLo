@@ -40,12 +40,12 @@ export const siteConfig = {
    */
   gbpUrl: "https://www.google.com/maps?cid=7828136446585953298",
   geo: { latitude: -6.3417896, longitude: 106.9207472 },
-  linkedinUrl: "https://www.linkedin.com/in/karyalo-digital-solution-38783840a",
+  linkedinUrl: "https://www.linkedin.com/company/karyalo-digital-solution/",
   instagramUrl: "https://www.instagram.com/karyalodigitalsolution/",
   /** Public profiles that independently corroborate this entity, used for schema `sameAs`. */
   sameAs: [
     "https://www.google.com/maps?cid=7828136446585953298",
-    "https://www.linkedin.com/in/karyalo-digital-solution-38783840a",
+    "https://www.linkedin.com/company/karyalo-digital-solution/",
     "https://www.instagram.com/karyalodigitalsolution/",
   ] as string[],
 };
