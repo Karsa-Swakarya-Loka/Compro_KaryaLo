@@ -13,6 +13,8 @@ import type { Localized } from "@/lib/i18n";
 export const commonCopy: Localized<{
   nav: { href: string; label: string }[];
   navLabel: string;
+  /** The dropdown under the services link: every system, grouped by field. */
+  servicesMenu: { label: string; all: string };
   mobileNavLabel: string;
   openMenu: string;
   closeMenu: string;
@@ -50,6 +52,7 @@ export const commonCopy: Localized<{
       { href: "/contact", label: "Kontak" },
     ],
     navLabel: "Navigasi utama",
+    servicesMenu: { label: "Daftar layanan", all: "Lihat semua layanan" },
     mobileNavLabel: "Navigasi seluler",
     openMenu: "Buka menu",
     closeMenu: "Tutup menu",
@@ -92,6 +95,7 @@ export const commonCopy: Localized<{
       { href: "/contact", label: "Contact" },
     ],
     navLabel: "Main navigation",
+    servicesMenu: { label: "Service list", all: "View all services" },
     mobileNavLabel: "Mobile navigation",
     openMenu: "Open menu",
     closeMenu: "Close menu",

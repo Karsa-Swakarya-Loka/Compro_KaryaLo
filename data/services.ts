@@ -6,6 +6,8 @@ export interface SubService {
   name: string;
   description: string;
   items: string[];
+  /** Concrete systems or deliverables, shown as examples on /services and in the navbar's services menu. */
+  systems: string[];
 }
 
 export interface ServicePillar {
@@ -51,19 +53,22 @@ const servicesId: ServicePillar[] = [
         code: "DEV-WEB",
         name: "Website & Aplikasi Web",
         description: "Website perusahaan, aplikasi operasional, dan platform berlangganan yang cepat dibuka, mudah dipakai, dan mudah ditemukan di Google.",
-        items: ["Website perusahaan yang mudah ditemukan di Google", "Aplikasi web yang dapat dipasang di ponsel", "Platform berlangganan untuk pelanggan Anda"]
+        items: ["Website perusahaan yang mudah ditemukan di Google", "Aplikasi web yang dapat dipasang di ponsel", "Platform berlangganan untuk pelanggan Anda"],
+        systems: ["Company Profile", "E-Commerce", "ERP", "HRIS"]
       },
       {
         code: "DEV-APP",
         name: "Aplikasi Mobile",
         description: "Satu kali pengembangan menghasilkan aplikasi Android dan iOS sekaligus, untuk tim lapangan, transaksi kasir, dan pencatatan persediaan.",
-        items: ["Aplikasi Android & iOS", "Aplikasi tim lapangan", "Kasir & pencatatan stok"]
+        items: ["Aplikasi Android & iOS", "Aplikasi tim lapangan", "Kasir & pencatatan stok"],
+        systems: ["POS", "Mobile App"]
       },
       {
         code: "DEV-ENT",
         name: "Sistem Internal & Integrasi",
         description: "Dashboard bisnis, integrasi pembayaran, dan koneksi antarsistem agar data dan proses kerja perusahaan Anda ada di satu tempat.",
-        items: ["Dashboard laporan bisnis", "Integrasi pembayaran", "Menghubungkan sistem yang sudah ada"]
+        items: ["Dashboard laporan bisnis", "Integrasi pembayaran", "Menghubungkan sistem yang sudah ada"],
+        systems: ["Integrasi Sistem", "Chatbot AI"]
       }
     ]
   },
@@ -81,25 +86,29 @@ const servicesId: ServicePillar[] = [
         code: "DSG-UI",
         name: "Desain Tampilan & Alur Aplikasi (UI/UX)",
         description: "Kami merancang alur pengguna, membuat demo interaktif di Figma, dan merapikan tampilan agar pengguna lebih mudah menyelesaikan tugasnya.",
-        items: ["Demo interaktif (Figma)", "Panduan elemen tampilan", "Perancangan ulang aplikasi"]
+        items: ["Demo interaktif (Figma)", "Panduan elemen tampilan", "Perancangan ulang aplikasi"],
+        systems: ["UI/UX"]
       },
       {
         code: "DSG-BRD",
         name: "Identitas Merek & Materi Perusahaan",
         description: "Logo, panduan warna dan tipografi, dokumen bisnis, dan profil perusahaan dengan identitas yang seragam di semua materi.",
-        items: ["Logo & panduan merek", "Kop surat, kartu nama, invoice", "Profil perusahaan & materi presentasi"]
+        items: ["Logo & panduan merek", "Kop surat, kartu nama, invoice", "Profil perusahaan & materi presentasi"],
+        systems: ["Branding"]
       },
       {
         code: "DSG-MKT",
         name: "Materi Promosi & Presentasi",
         description: "Template media sosial, infografis, dan presentasi bisnis untuk menjelaskan produk dan menyampaikan penawaran Anda.",
-        items: ["Template media sosial", "Infografis penjelas produk", "Materi presentasi penjualan"]
+        items: ["Template media sosial", "Infografis penjelas produk", "Materi presentasi penjualan"],
+        systems: ["Konten Sosmed", "Pitch Deck"]
       },
       {
         code: "DSG-MED",
         name: "Fotografi & Videografi",
         description: "Foto dan video untuk produk, dokumentasi kegiatan, profil perusahaan, dan promosi, dengan gaya yang sesuai identitas merek Anda.",
-        items: ["Foto produk & profil perusahaan", "Video profil perusahaan & promosi", "Dokumentasi kegiatan usaha"]
+        items: ["Foto produk & profil perusahaan", "Video profil perusahaan & promosi", "Dokumentasi kegiatan usaha"],
+        systems: ["Foto & Video"]
       }
     ]
   },
@@ -109,7 +118,7 @@ const servicesId: ServicePillar[] = [
     codePrefix: "IOT",
     name: "IoT, Jaringan & Perangkat Keras",
     shortName: "IoT & Perangkat",
-    focus: "Hubungkan sensor dan perangkat lapangan dengan dashboard untuk memantau kondisi operasional, serta penuhi kebutuhan komputer dan perangkat jaringan kantor Anda dari satu mitra.",
+    focus: "Hubungkan sensor dan perangkat lapangan dengan dashboard untuk memantau kondisi operasional, serta pengadaan dan pemasangan komputer, jaringan, dan CCTV kantor Anda dari satu mitra.",
     image: "/images/pdf/iot-monitor-v5.webp",
     imageAlt: "Perangkat sensor putih dengan antena di atas meja, di sebelahnya kartu dashboard Monitoring Lapangan yang menampilkan suhu, kelembapan, dan status normal.",
     subServices: [
@@ -117,32 +126,43 @@ const servicesId: ServicePillar[] = [
         code: "IOT-HW",
         name: "Perakitan Perangkat & Uji Coba",
         description: "Kami merancang perangkat pemantauan sesuai kebutuhan Anda: memilih komponen, memasang sensor dan GPS, hingga membuat casing cetak 3D.",
-        items: ["Perangkat pemantauan uji coba", "Integrasi sensor & GPS", "Rangkaian & casing khusus"]
+        items: ["Perangkat pemantauan uji coba", "Integrasi sensor & GPS", "Rangkaian & casing khusus"],
+        systems: ["GPS Tracker", "Sensor Monitoring"]
       },
       {
         code: "IOT-FW",
         name: "Program Perangkat & Pengiriman Data",
         description: "Program perangkat kami sesuaikan dengan kondisi jaringan di lokasi, agar data terkirim aman, koneksi stabil, dan baterai lebih awet.",
-        items: ["Pengiriman data yang aman", "Koneksi jarak jauh & hemat daya", "Data diolah langsung di perangkat"]
+        items: ["Pengiriman data yang aman", "Koneksi jarak jauh & hemat daya", "Data diolah langsung di perangkat"],
+        systems: []
       },
       {
         code: "IOT-PLT",
         name: "Dashboard Pemantauan & Notifikasi",
         description: "Pantau data perangkat melalui dashboard dan terima notifikasi otomatis melalui WhatsApp, Telegram, atau email berdasarkan kondisi yang ditentukan.",
-        items: ["Dashboard pemantauan perangkat", "Notifikasi otomatis WhatsApp", "Integrasi dengan aplikasi Anda"]
+        items: ["Dashboard pemantauan perangkat", "Notifikasi otomatis WhatsApp", "Integrasi dengan aplikasi Anda"],
+        systems: ["IoT Dashboard"]
+      },
+      {
+        code: "IOT-NET",
+        name: "Instalasi Jaringan & Sistem Elektronika",
+        description: "Pemasangan jaringan kantor dan usaha, mulai dari kabel LAN, Wi-Fi, fiber optik, hingga CCTV dan sistem elektronika lain, dari survei lokasi sampai pengujian.",
+        items: ["Instalasi LAN, Wi-Fi & fiber optik", "Pemasangan CCTV & sistem keamanan", "Survei lokasi & pengujian jaringan"],
+        systems: ["Instalasi Jaringan", "CCTV"]
       },
       {
         code: "IOT-RTL",
         name: "Pengadaan Komputer & Perangkat Jaringan",
         description: "Penyediaan komputer, laptop, dan perangkat jaringan seperti router MikroTik untuk kantor dan usaha Anda. Spesifikasi disesuaikan kebutuhan, dan harga disampaikan melalui penawaran.",
-        items: ["Komputer & laptop kerja", "Router & perangkat jaringan MikroTik", "Pemilihan spesifikasi sesuai kebutuhan"]
+        items: ["Komputer & laptop kerja", "Router & perangkat jaringan MikroTik", "Pemilihan spesifikasi sesuai kebutuhan"],
+        systems: ["PC & Laptop", "MikroTik"]
       }
     ]
   }
 ];
 
 type PillarText = Pick<ServicePillar, "name" | "shortName" | "focus" | "imageAlt"> & {
-  subServices: Record<string, Pick<SubService, "name" | "description" | "items">>;
+  subServices: Record<string, Pick<SubService, "name" | "description" | "items" | "systems">>;
 };
 
 const servicesEn: Record<ServicePillar["id"], PillarText> = {
@@ -156,16 +176,19 @@ const servicesEn: Record<ServicePillar["id"], PillarText> = {
         name: "Websites & Web Applications",
         description: "Company websites, operational web applications, and subscription platforms that load fast, are easy to use, and are easy to find on Google.",
         items: ["Company websites that are easy to find on Google", "Installable mobile web apps", "Subscription platforms for your customers"],
+        systems: ["Company Profile", "E-Commerce", "ERP", "HRIS"],
       },
       "DEV-APP": {
         name: "Mobile Applications",
         description: "One build produces both Android and iOS apps, for field teams, point-of-sale transactions, and inventory records.",
         items: ["Android & iOS apps", "Field team apps", "Point of sale & inventory"],
+        systems: ["POS", "Mobile App"],
       },
       "DEV-ENT": {
         name: "Internal Systems & Integration",
         description: "Business dashboards, payment integrations, and links between systems, so your company's data and workflows sit in one place.",
         items: ["Business reporting dashboards", "Payment integration", "Connecting your existing systems"],
+        systems: ["System Integration", "AI Chatbot"],
       },
     },
   },
@@ -179,49 +202,63 @@ const servicesEn: Record<ServicePillar["id"], PillarText> = {
         name: "App Screen & Flow Design (UI/UX)",
         description: "We map user flows, build clickable Figma demos, and tidy up screens so people can finish their tasks more easily.",
         items: ["Clickable demos (Figma)", "Screen element guide", "Redesign of existing apps"],
+        systems: ["UI/UX"],
       },
       "DSG-BRD": {
         name: "Brand Identity & Company Materials",
         description: "Logos, colour and typography guidelines, business stationery, and company profiles that share one consistent identity.",
         items: ["Logo & brand guidelines", "Letterheads, business cards, invoices", "Company profile & pitch deck"],
+        systems: ["Branding"],
       },
       "DSG-MKT": {
         name: "Marketing & Presentation Materials",
         description: "Social media templates, infographics, and business presentations that explain your products and present your offer.",
         items: ["Social media templates", "Product explainer infographics", "Sales presentation decks"],
+        systems: ["Social Media Content", "Pitch Deck"],
       },
       "DSG-MED": {
         name: "Photography & Videography",
         description: "Photo and video for products, event documentation, company profiles, and promotion, in a style that matches your brand identity.",
         items: ["Product & company profile photography", "Company profile & promo videos", "Business activity documentation"],
+        systems: ["Photo & Video"],
       },
     },
   },
   "iot-hardware": {
     name: "IoT, Networking & Hardware",
     shortName: "IoT & Devices",
-    focus: "Connect sensors and field devices to a dashboard to monitor operations, and get your office computers and networking equipment from the same partner.",
+    focus: "Connect sensors and field devices to a dashboard to monitor operations, and get your office computers, network, and CCTV supplied and installed by the same partner.",
     imageAlt: "A white sensor device with an antenna on a table, beside a Field Monitoring dashboard card showing temperature, humidity and a normal status.",
     subServices: {
       "IOT-HW": {
         name: "Device Assembly & Test Units",
         description: "We design monitoring devices to your needs: choosing components, fitting sensors and GPS, and making 3D-printed enclosures.",
         items: ["Test monitoring devices", "Sensor & GPS fitting", "Custom circuits & enclosures"],
+        systems: ["GPS Tracker", "Sensor Monitoring"],
       },
       "IOT-FW": {
         name: "Device Programming & Data Sending",
         description: "We program each device for the network conditions at your site, so data is sent securely, connections stay stable, and batteries last longer.",
         items: ["Secure data sending", "Long-range, low-power connectivity", "Data processed on the device"],
+        systems: [],
       },
       "IOT-PLT": {
         name: "Monitoring Dashboard & Alerts",
         description: "Monitor device data through a dashboard and receive automated WhatsApp, Telegram, or email notifications when defined conditions are met.",
         items: ["Live monitoring dashboard", "Automatic WhatsApp alerts", "Connection to your apps"],
+        systems: ["IoT Dashboard"],
+      },
+      "IOT-NET": {
+        name: "Network & Electronic System Installation",
+        description: "Network installation for offices and businesses, from LAN cabling, Wi-Fi and fibre optics to CCTV and other electronic systems, from site survey through testing.",
+        items: ["LAN, Wi-Fi & fibre optic installation", "CCTV & security system fitting", "Site survey & network testing"],
+        systems: ["Network Installation", "CCTV"],
       },
       "IOT-RTL": {
         name: "Computer & Networking Hardware Supply",
         description: "Supply of computers, laptops, and networking equipment such as MikroTik routers for your office or business. Specifications are matched to your needs, and pricing is given through a quotation.",
         items: ["Work computers & laptops", "MikroTik routers & networking gear", "Specifications matched to your needs"],
+        systems: ["PCs & Laptops", "MikroTik"],
       },
     },
   },

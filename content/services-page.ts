@@ -15,6 +15,8 @@ export const servicesPageCopy: Localized<{
   overview: { badge: string; title: string; intro: string; more: string };
   /** Label over each pillar's sub-service cards. */
   includedLabel: string;
+  /** Label over each sub-service's example systems. */
+  systemsLabel: string;
   discuss: (shortName: string) => string;
   discussMessage: (pillarName: string) => string;
   sendBrief: string;
@@ -54,6 +56,7 @@ export const servicesPageCopy: Localized<{
       more: "Lihat rincian",
     },
     includedLabel: "Cakupan layanan",
+    systemsLabel: "Contoh sistem",
     discuss: (shortName) => `Diskusikan ${shortName}`,
     discussMessage: (pillarName) => `Halo Tim KaryaLo, kami ingin berkonsultasi mengenai layanan ${pillarName}.`,
     sendBrief: "Kirim ringkasan proyek",
@@ -110,6 +113,7 @@ export const servicesPageCopy: Localized<{
       more: "See details",
     },
     includedLabel: "What's included",
+    systemsLabel: "Examples",
     discuss: (shortName) => `Discuss ${shortName}`,
     discussMessage: (pillarName) => `Hello KaryaLo, we'd like to discuss your ${pillarName} service.`,
     sendBrief: "Send a project brief",

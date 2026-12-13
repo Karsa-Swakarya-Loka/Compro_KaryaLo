@@ -9,11 +9,13 @@ import {
   ArrowUpRight,
   Lock,
   RotateCw,
+  Cable,
   CheckCircle2,
   Cpu,
   Gauge,
   Globe,
   Layers,
+  Monitor,
   Network,
   Palette,
   PenTool,
@@ -65,6 +67,8 @@ const SUB_ICONS: Record<string, LucideIcon> = {
   "IOT-HW": Cpu,
   "IOT-FW": Radio,
   "IOT-PLT": Gauge,
+  "IOT-NET": Cable,
+  "IOT-RTL": Monitor,
 };
 
 /*
@@ -308,6 +312,18 @@ export default function ServicesClient({ lang }: { lang: Locale }) {
                               </li>
                             ))}
                           </ul>
+                          {sub.systems.length > 0 && (
+                            <div className="mt-5">
+                              <p className="type-meta text-body">{copy.systemsLabel}</p>
+                              <ul className="mt-2 flex flex-wrap gap-2">
+                                {sub.systems.map((system) => (
+                                  <li key={system} className="rounded-full border border-line px-3 py-1 type-small text-ink">
+                                    {system}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
                         </article>
                       </RevealItem>
                     );

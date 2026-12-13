@@ -6,8 +6,9 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { whatsappUrl } from "@/config/site";
 import { commonCopy } from "@/content/common";
+import { getServices } from "@/data/services";
 import { type Locale, htmlLang, localePath, locales, splitLocale } from "@/lib/i18n";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from "motion/react";
 import { EASE_EXPO } from "@/components/motion/tokens";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
@@ -58,6 +59,7 @@ function PillItem({
   onEnter,
   onPress,
   register,
+  menu,
 }: {
   link: NavLink;
   lit: boolean;
@@ -65,6 +67,8 @@ function PillItem({
   onEnter: () => void;
   onPress: () => void;
   register: (el: HTMLElement | null) => void;
+  /** Set on the link that owns the services dropdown. */
+  menu?: { open: boolean; id: string };
 }) {
   const x = useSpring(0, { stiffness: 300, damping: 20 });
   const y = useSpring(0, { stiffness: 300, damping: 20 });
@@ -74,10 +78,13 @@ function PillItem({
       <Link
         href={link.href}
         aria-current={current ? "page" : undefined}
+        aria-expanded={menu ? menu.open : undefined}
+        aria-controls={menu ? menu.id : undefined}
         className="agx-pillnav-link"
         data-lit={lit ? "" : undefined}
         onPointerDown={onPress}
         onClick={onPress}
+        onFocus={menu ? onEnter : undefined}
         onMouseEnter={() => {
           setHover(true);
           onEnter();
@@ -99,6 +106,7 @@ function PillItem({
             <span className="agx-roll-line" aria-hidden="true">{link.label}</span>
           </motion.span>
         </span>
+        {menu && <ChevronDown aria-hidden="true" size={14} className="agx-pillnav-caret" data-open={menu.open ? "" : undefined} />}
       </Link>
     </motion.span>
   );
@@ -108,7 +116,22 @@ function PillItem({
  * The Agenciex template's pill navigation: a glass pill whose highlight springs
  * from the current page to whichever link is hovered.
  */
-function PillNav({ links, activeIndex, label }: { links: NavLink[]; activeIndex: number; label: string }) {
+function PillNav({
+  links,
+  activeIndex,
+  label,
+  menuIndex,
+  menuOpen,
+  onMenu,
+}: {
+  links: NavLink[];
+  activeIndex: number;
+  label: string;
+  /** Index of the link that opens the services dropdown. */
+  menuIndex: number;
+  menuOpen: boolean;
+  onMenu: (open: boolean) => void;
+}) {
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const [hovered, setHovered] = useState<number | null>(null);
   // The link just pressed: the highlight slides there at once, before the next page has loaded
@@ -119,7 +142,8 @@ function PillNav({ links, activeIndex, label }: { links: NavLink[]; activeIndex:
   const ho = useMotionValue(0);
   const placed = useRef(false);
   const pending = pressed && pressed.from === activeIndex ? pressed.index : null;
-  const target = hovered ?? pending ?? (activeIndex >= 0 ? activeIndex : null);
+  // While the dropdown is open its link stays lit, even with the pointer down in the panel.
+  const target = hovered ?? (menuOpen ? menuIndex : null) ?? pending ?? (activeIndex >= 0 ? activeIndex : null);
   const targetRef = useRef(target);
 
   useEffect(() => {
@@ -176,8 +200,15 @@ function PillNav({ links, activeIndex, label }: { links: NavLink[]; activeIndex:
           link={link}
           lit={i === target}
           current={i === activeIndex}
-          onEnter={() => setHovered(i)}
-          onPress={() => setPressed({ index: i, from: activeIndex })}
+          onEnter={() => {
+            setHovered(i);
+            onMenu(i === menuIndex);
+          }}
+          onPress={() => {
+            setPressed({ index: i, from: activeIndex });
+            onMenu(false);
+          }}
+          menu={i === menuIndex ? { open: menuOpen, id: "services-menu" } : undefined}
           register={(el) => {
             itemRefs.current[i] = el;
           }}
@@ -193,7 +224,11 @@ export default function Navbar({ lang }: { lang: Locale }) {
   const { path: neutralPath } = splitLocale(pathname);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeTimer = useRef<number | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const services = getServices(lang);
+  const servicesHref = localePath(lang, "/services");
 
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (latest) =>
@@ -226,6 +261,25 @@ export default function Navbar({ lang }: { lang: Locale }) {
   const isCurrent = (base: string) => (base === "/" ? neutralPath === "/" : neutralPath === base || neutralPath.startsWith(`${base}/`));
   const activeIndex = navLinks.findIndex((link) => isCurrent(link.base));
   const homeHref = localePath(lang, "/");
+  const menuIndex = navLinks.findIndex((link) => link.base === "/services");
+
+  const openMenu = (value: boolean) => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+    setMenuOpen(value);
+  };
+  // A short grace period, so the pointer can cross the gap between the pill and the panel.
+  const closeSoon = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setMenuOpen(false), 140);
+  };
+  // Every system, grouped by field: the same list feeds the desktop dropdown and the mobile sheet.
+  const serviceGroups = services.map((pillar) => ({
+    id: pillar.id,
+    name: pillar.shortName,
+    href: `${servicesHref}#${pillar.id}`,
+    systems: pillar.subServices.flatMap((sub) => sub.systems),
+  }));
 
   return (
     <div className="nav-surface" data-scrolled={scrolled ? "" : undefined}>
@@ -237,7 +291,60 @@ export default function Navbar({ lang }: { lang: Locale }) {
           </span>
         </Link>
 
-        <PillNav links={navLinks} activeIndex={activeIndex} label={copy.navLabel} />
+        <div
+          className="agx-pillnav-wrap"
+          onMouseEnter={() => {
+            if (closeTimer.current) openMenu(menuOpen);
+          }}
+          onMouseLeave={closeSoon}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) openMenu(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !menuOpen) return;
+            openMenu(false);
+            event.currentTarget.querySelector<HTMLElement>('[aria-controls="services-menu"]')?.focus();
+          }}
+        >
+          <PillNav links={navLinks} activeIndex={activeIndex} label={copy.navLabel} menuIndex={menuIndex} menuOpen={menuOpen} onMenu={openMenu} />
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.div
+                key="services-menu"
+                id="services-menu"
+                className="agx-svcmenu"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: EASE_EXPO }}
+              >
+                <nav aria-label={copy.servicesMenu.label} className="agx-svcmenu-panel">
+                  <div className="agx-svcmenu-grid">
+                    {serviceGroups.map((group) => (
+                      <div key={group.id}>
+                        <Link href={group.href} className="agx-svcmenu-head" onClick={() => openMenu(false)}>
+                          {group.name}
+                        </Link>
+                        <ul>
+                          {group.systems.map((system) => (
+                            <li key={system}>
+                              <Link href={group.href} className="agx-svcmenu-link" onClick={() => openMenu(false)}>
+                                {system}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                  <Link href={servicesHref} className="agx-svcmenu-all" onClick={() => openMenu(false)}>
+                    {copy.servicesMenu.all}
+                  </Link>
+                </nav>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         <div className="agx-nav-end">
           <LanguageSwitch lang={lang} path={neutralPath} />
@@ -282,6 +389,26 @@ export default function Navbar({ lang }: { lang: Locale }) {
                       <small>{String(index + 1).padStart(2, "0")}</small>
                       {link.label}
                     </Link>
+                    {link.base === "/services" && (
+                      <div className="agx-menu-sub">
+                        {serviceGroups.map((group) => (
+                          <div key={group.id}>
+                            <Link href={group.href} className="agx-menu-sub-head" onClick={() => setOpen(false)}>
+                              {group.name}
+                            </Link>
+                            <ul>
+                              {group.systems.map((system) => (
+                                <li key={system}>
+                                  <Link href={group.href} onClick={() => setOpen(false)}>
+                                    {system}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
