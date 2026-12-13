@@ -126,7 +126,7 @@ export default function Footer({ lang }: { lang: Locale }) {
               </div>
               <p>{text.legalEntity}, {copy.footer.registeredBody}</p>
               <p className="pt-1 font-medium text-white">NIB: {siteConfig.nib}</p>
-              <p>KBLI: {siteConfig.kbliCode}</p>
+              <p>KBLI: {siteConfig.kbliCodes.join(", ")}</p>
             </div>
           </RevealItem>
         </RevealGroup>

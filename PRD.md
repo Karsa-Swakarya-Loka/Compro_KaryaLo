@@ -13,7 +13,7 @@
 * **Nama Badan Hukum:** PT Karsa Swakarya Loka
 * **Brand Komersial:** KaryaLo Digital Solution
 * **Nomor Induk Berusaha (NIB):** `3005260047228` (OSS Republik Indonesia, terdaftar 30 Mei 2026)
-* **KBLI Utama:** `62019` — Aktivitas Pemrograman Komputer Lainnya
+* **KBLI Utama:** `62199` — Aktivitas Pemrograman Komputer Lainnya YTDL (pengganti 62019, KBLI 2025). KBLI tambahan sejak 13 Des 2026: `43213` Pemasangan Sistem Elektronika, `43212` Pemasangan Jaringan Telekomunikasi, `46523` Perdagangan Besar Peralatan Telekomunikasi.
 * **Pengesahan Legal:** Keputusan Menteri Hukum RI `AHU-A092678.AH.01.30.Tahun 2026`, ditetapkan 30 Mei 2026 (Perseroan Perorangan, Usaha Mikro)
 * **Alamat Terdaftar & Operasional:** Jl. Al-Falah II, Jatiranggon, Kec. Jatisampurna, Kota Bekasi, Jawa Barat 17432
 * **Google Maps Resmi:** [Karsa Swakarya Loka di Google Maps](https://maps.app.goo.gl/3YrD56ctLmne1fGR8)

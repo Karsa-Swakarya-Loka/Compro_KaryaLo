@@ -98,6 +98,7 @@ export function organizationSchema(lang: Locale) {
       { "@type": "PropertyValue", name: "NIB", value: siteConfig.nib },
       { "@type": "PropertyValue", name: "KBLI", value: siteText[lang].kbli },
       { "@type": "PropertyValue", name: "SK Kementerian Hukum RI", value: siteConfig.skAhu },
+      { "@type": "PropertyValue", name: "SK Perubahan Kementerian Hukum RI", value: siteConfig.skAhuPerubahan },
     ],
     // Google Business Profile, LinkedIn and Instagram.
     ...(siteConfig.sameAs.length > 0 ? { sameAs: siteConfig.sameAs } : {}),

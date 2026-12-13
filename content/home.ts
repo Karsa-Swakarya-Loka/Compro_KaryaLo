@@ -295,7 +295,7 @@ export const homeCopy: Localized<HomeCopy> = {
         {
           title: "NIB",
           detail: "KBLI",
-          description: "Izin usaha aktif dan tercatat di sistem OSS pemerintah, dengan bidang usaha pemrograman komputer.",
+          description: "Izin usaha aktif dan tercatat di sistem OSS pemerintah, dengan bidang usaha pemrograman komputer, pemasangan sistem elektronika dan jaringan telekomunikasi, serta perdagangan peralatan telekomunikasi.",
         },
         {
           title: "Invoice Resmi & Rekening Perusahaan",
@@ -498,7 +498,7 @@ export const homeCopy: Localized<HomeCopy> = {
         {
           title: "Business ID (NIB)",
           detail: "KBLI",
-          description: "An active business licence recorded in the government's OSS system, registered for computer programming.",
+          description: "An active business licence recorded in the government's OSS system, registered for computer programming, electronic system and telecommunication network installation, and telecommunication equipment trade.",
         },
         {
           title: "Formal Invoices & Company Account",

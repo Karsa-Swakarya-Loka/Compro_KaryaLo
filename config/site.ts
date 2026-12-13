@@ -20,12 +20,21 @@ export const siteConfig = {
   companyName: "PT Karsa Swakarya Loka",
   brandName: "KaryaLo Digital Solution",
   nib: "3005260047228",
-  kbliCode: "62019",
+  /**
+   * KBLI 2025, utama lebih dulu. Diubah 13 Des 2026 (Surat Pernyataan Perubahan, SK skAhuPerubahan);
+   * 62199 adalah pengganti 62019 di KBLI 2025. Nama per bahasa ada di siteText.kbliList.
+   */
+  kbliCodes: ["62199", "43213", "43212", "46523"],
   /**
    * Pengesahan badan hukum: Keputusan Menteri Hukum RI, ditetapkan 30 Mei 2026.
-   * Source: Projects/10_LEGAL_COMPANY/01_AKTA_DAN_AHU/Surat Keputusan Kementrian Hukum & HAM.pdf
+   * Source: 10_LEGAL_COMPANY/01_AKTA_DAN_AHU/Surat Keputusan Kementrian Hukum & HAM.pdf
    */
   skAhu: "AHU-A092678.AH.01.30.Tahun 2026",
+  /**
+   * Perubahan badan hukum (kegiatan usaha/KBLI), ditetapkan 13 Desember 2026.
+   * Source: 10_LEGAL_COMPANY/01_AKTA_DAN_AHU/Keputusan Menteri Hukum tentang Perubahan Badan Hukum Perseroan Perorangan (AHU-A020216.AH.01.31.Tahun 2026).pdf
+   */
+  skAhuPerubahan: "AHU-A020216.AH.01.31.Tahun 2026",
   foundingDate: "2026-05-30",
   address: "Jl. Al-Falah II, Jatiranggon, Kec. Jatisampurna, Kota Bekasi, Jawa Barat 17432",
   mapsUrl: "https://maps.app.goo.gl/3YrD56ctLmne1fGR8",
@@ -50,6 +59,21 @@ export const siteConfig = {
   ] as string[],
 };
 
+const kbliId = [
+  { code: "62199", name: "Aktivitas Pemrograman Komputer Lainnya YTDL" },
+  { code: "43213", name: "Pemasangan Sistem Elektronika" },
+  { code: "43212", name: "Pemasangan Jaringan Telekomunikasi" },
+  { code: "46523", name: "Perdagangan Besar Peralatan Telekomunikasi" },
+];
+const kbliEn = [
+  { code: "62199", name: "Other Computer Programming Activities n.e.c." },
+  { code: "43213", name: "Installation of Electronic Systems" },
+  { code: "43212", name: "Installation of Telecommunication Networks" },
+  { code: "46523", name: "Wholesale of Telecommunication Equipment" },
+];
+const kbliLine = (list: { code: string; name: string }[]) =>
+  list.map((k) => `${k.code}: ${k.name}`).join("; ");
+
 /**
  * The same facts, in words that change with the language.
  *
@@ -65,7 +89,9 @@ export const siteText: Localized<{
   description: string;
   workingHours: string;
   legalEntity: string;
+  /** Satu baris untuk schema, llms.txt, dan teks hukum. */
   kbli: string;
+  kbliList: { code: string; name: string }[];
   location: string;
   defaultWhatsappMessage: string;
 }> = {
@@ -76,7 +102,8 @@ export const siteText: Localized<{
       "IT agency dan software house dari Kota Bekasi: pengembangan software, desain, foto dan video, IoT, serta pengadaan komputer dan perangkat jaringan. Kami mendampingi bisnis Anda dari perencanaan hingga implementasi dan pemeliharaan.",
     workingHours: "Senin sampai Jumat: 09.00 sampai 18.00 WIB | Sabtu & Minggu: dengan janji temu",
     legalEntity: "Perseroan Perorangan (SK Kementerian Hukum RI)",
-    kbli: "62019: Aktivitas Pemrograman Komputer Lainnya",
+    kbli: kbliLine(kbliId),
+    kbliList: kbliId,
     location: "Kota Bekasi, Jawa Barat",
     defaultWhatsappMessage:
       "Halo Tim KaryaLo, kami ingin berkonsultasi mengenai kebutuhan software, desain, atau perangkat IoT untuk perusahaan kami.",
@@ -88,7 +115,8 @@ export const siteText: Localized<{
       "An IT agency and software house in Bekasi, Indonesia: software development, design, photo and video, IoT, and supply of computers and networking hardware. We support your business from planning through implementation and maintenance.",
     workingHours: "Monday to Friday: 09:00 to 18:00 WIB (UTC+7) | Saturday & Sunday: by appointment",
     legalEntity: "Sole-owner limited company (Perseroan Perorangan), ratified by the Indonesian Ministry of Law",
-    kbli: "62019: Other Computer Programming Activities",
+    kbli: kbliLine(kbliEn),
+    kbliList: kbliEn,
     location: "Bekasi, West Java, Indonesia",
     defaultWhatsappMessage:
       "Hello KaryaLo team, I'd like to discuss our software, design, or IoT needs.",

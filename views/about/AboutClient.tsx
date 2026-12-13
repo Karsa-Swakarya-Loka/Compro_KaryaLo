@@ -276,8 +276,11 @@ export default function AboutClient({ lang }: { lang: Locale }) {
               </div>
               <div className="space-y-1">
                 <dt className="type-meta text-cyan-soft">{copy.legal.kbliLabel}</dt>
-                <dd className="text-[1.375rem] font-medium tabular-nums text-white">{siteConfig.kbliCode}</dd>
-                <dd className="type-small text-white/75">{siteText[lang].kbli.split(": ")[1]}</dd>
+                {siteText[lang].kbliList.map((k) => (
+                  <dd key={k.code} className="type-small text-white/75">
+                    <span className="font-medium tabular-nums text-white">{k.code}</span> {k.name}
+                  </dd>
+                ))}
               </div>
               <div className="space-y-1 sm:col-span-2 lg:col-span-1">
                 <dt className="type-meta text-cyan-soft">{copy.legal.addressLabel}</dt>

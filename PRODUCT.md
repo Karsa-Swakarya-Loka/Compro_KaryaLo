@@ -50,7 +50,7 @@ Calon klien biasanya datang dari rekomendasi, pencarian, atau tautan yang dikiri
 
 - Lima proyek di `data/portfolio.ts` dengan gambar di `public/images/portofolio` dan `public/images/prototype`: dua klien (Alina — toko online & sistem pesanan, HIJ — website korporat) dan tiga purwarupa internal KaryaLo.
 - Dampak Alina "waktu pemrosesan pesanan turun sekitar 40%" dikonfirmasi benar oleh pemilik (2026-10-15).
-- Legalitas: NIB 3005260047228, SK AHU-A092678.AH.01.30.Tahun 2026, KBLI 62019, pendirian 30 Mei 2026.
+- Legalitas: NIB 3005260047228, SK AHU-A092678.AH.01.30.Tahun 2026, KBLI 62199, 43213, 43212, 46523 (diubah 13 Des 2026, SK AHU-A020216.AH.01.31.Tahun 2026), pendirian 30 Mei 2026.
 - Foto studio, perangkat, dan layanan di `public/images`.
 - Tidak ada dan tidak boleh dibuat-buat: testimoni yang disetujui klien, proyek IoT, metrik/angka hasil, logo klien, rating, "24/7", blog.
 
